@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Hideout Chess storage</title>
+<p>This page stores Hideout Chess games in the browser that opened it. Nothing is sent anywhere.</p>
+<script>
+// Request:  #<id>.get.<offset>  or  #<id>.put.<encoded save>
+// Reply, through the page title:  DLC1|<id>|<total>|<slice>  or  DLC1|<id>|ok
+(function () {
+  var KEY = "deadlock-chess", SLICE = 800;
+  function answer() {
+    var m = /^#(\w+)\.(get|put)\.([\s\S]*)$/.exec(location.hash);
+    if (!m) return;
+    var reply;
+    try {
+      if (m[2] === "put") {
+        JSON.parse(decodeURIComponent(m[3]));
+        localStorage.setItem(KEY, m[3]);
+        reply = "ok";
+      } else {
+        var all = localStorage.getItem(KEY) || "", at = Number(m[3]) || 0;
+        reply = all.length + "|" + all.substring(at, at + SLICE);
+      }
+    } catch (e) { reply = "err"; }
+    document.title = "DLC1|" + m[1] + "|" + reply;
+  }
+  addEventListener("hashchange", answer);
+  answer();
+})();
+</script>
